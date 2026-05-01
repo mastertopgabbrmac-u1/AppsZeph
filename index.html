@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>LikeFlow | App de Curtidas Premium</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', -apple-system, 'Poppins', system-ui, 'Inter', sans-serif;
+    background: radial-gradient(circle at 20% 30%, #0a0f2a, #030613);
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+  }
+
+  /* === PARTÍCULAS FLUTUANTES DINÂMICAS === */
+  .particle {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: floatParticle linear infinite;
+    z-index: 0;
+  }
+
+  @keyframes floatParticle {
+    0% {
+      transform: translateY(100vh) rotate(0deg);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.6;
+    }
+    90% {
+      opacity: 0.4;
+    }
+    100% {
+      transform: translateY(-20vh) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  /* === ONDAS DE FUNDO + NEON === */
+  .bg-gradient {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at 30% 40%, #1b2b5e, #020617);
+    z-index: -2;
+  }
+
+  .animated-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(80, 130, 255, 0.05) 0px,
+      rgba(80, 130, 255, 0.05) 2px,
+      transparent 2px,
+      transparent 8px
+    );
+    z-index: -1;
+    animation: shiftPattern 20s linear infinite;
+  }
+
+  @keyframes shiftPattern {
+    0% {
+      background-position: 0 0;
+    }
+    100% {
+      background-position: 40px 40px;
+    }
+  }
+
+  /* glow pulsante atrás do container */
+  .glow-orb {
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(0, 212, 255, 0.3), rgba(9, 32, 63, 0) 80%);
+    border-radius: 50%;
+    filter: blur(50px);
+    animation: pulseGlow 6s infinite alternate;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  @keyframes pulseGlow {
+    0% {
+      opacity: 0.3;
+      transform: scale(0.8) translate(-10%, -10%);
+    }
+    100% {
+      opacity: 0.8;
+      transform: scale(1.2) translate(5%, 5%);
+    }
+  }
+
+  /* === CARD PRINCIPAL (GLASSMORPHISM + BORDA NEON) === */
+  .container {
+    background: rgba(10, 20, 40, 0.65);
+    backdrop-filter: blur(16px);
+    border-radius: 56px;
+    padding: 2rem 2rem 2.2rem;
+    text-align: center;
+    width: 340px;
+    border: 1px solid rgba(0, 212, 255, 0.4);
+    box-shadow: 0 30px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 200, 255, 0.2);
+    transition: transform 0.2s ease, box-shadow 0.3s;
+    z-index: 10;
+  }
+
+  .container:hover {
+    transform: scale(1.01);
+    box-shadow: 0 35px 50px rgba(0, 0, 0, 0.6), 0 0 28px rgba(0, 212, 255, 0.4);
+    border-color: rgba(0, 212, 255, 0.7);
+  }
+
+  /* Relógio elegante */
+  .clock {
+    font-family: 'Courier New', 'Fira Code', monospace;
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #aaffff, #3cc7ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 8px rgba(0, 210, 255, 0.4);
+    margin-bottom: 28px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed rgba(100, 200, 255, 0.4);
+    display: inline-block;
+    width: 100%;
+  }
+
+  /* Botão Like com animação 3D + efeito de coração pulsante */
+  .like-wrapper {
+    margin: 20px 0 10px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+
+  .like-btn {
+    font-size: 88px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.34, 1.2, 0.64, 1);
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
+    display: inline-block;
+    animation: subtleFloat 3s infinite ease-in-out;
+    transform-origin: center;
+  }
+
+  @keyframes subtleFloat {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+    100% { transform: translateY(0px); }
+  }
+
+  .like-btn:active {
+    transform: scale(1.35) translateY(-3px);
+    filter: drop-shadow(0 0 12px #ff3b6f);
+  }
+
+  /* Efeito de anel de ondas ao clicar */
+  .ripple-effect {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 80, 120, 0.7), rgba(255, 40, 100, 0) 70%);
+    transform: translate(-50%, -50%) scale(0);
+    animation: rippleAnim 0.6s ease-out forwards;
+    pointer-events: none;
+    top: 50%;
+    left: 50%;
+  }
+
+  @keyframes rippleAnim {
+    0% {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0.8;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(3);
+      opacity: 0;
+    }
+  }
+
+  /* Contador com estilo premium */
+  .count {
+    font-size: 3.2rem;
+    font-weight: 800;
+    margin-top: 20px;
+    background: linear-gradient(135deg, #FFF, #b9e2ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    transition: all 0.1s ease;
+  }
+
+  .count span {
+    font-size: 1rem;
+    font-weight: 500;
+    background: none;
+    -webkit-background-clip: unset;
+    background-clip: unset;
+    color: #9bc3ff;
+    letter-spacing: 1px;
+  }
+
+  /* badge de corações decorativo */
+  .heart-badge {
+    font-size: 14px;
+    margin-top: 20px;
+    color: rgba(200, 220, 255, 0.7);
+    letter-spacing: 2px;
+    font-weight: 300;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* minicorações flutuantes (partículas de like) */
+  .floating-heart {
+    position: fixed;
+    font-size: 1.5rem;
+    pointer-events: none;
+    z-index: 200;
+    animation: floatHeartUp 1.2s ease-out forwards;
+    filter: drop-shadow(0 0 4px #ff4d7a);
+  }
+
+  @keyframes floatHeartUp {
+    0% {
+      transform: translateY(0) scale(0.6);
+      opacity: 1;
+    }
+    50% {
+      transform: translateY(-70px) scale(1.2);
+      opacity: 0.8;
+    }
+    100% {
+      transform: translateY(-150px) scale(0.9);
+      opacity: 0;
+    }
+  }
+
+  /* Responsividade */
+  @media (max-width: 450px) {
+    .container {
+      width: 290px;
+      padding: 1.5rem;
+    }
+    .like-btn {
+      font-size: 72px;
+    }
+    .count {
+      font-size: 2.5rem;
+    }
+    .clock {
+      font-size: 1.5rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-gradient"></div>
+<div class="animated-bg"></div>
+<div class="glow-orb" style="top: -20%; left: -15%;"></div>
+<div class="glow-orb" style="bottom: -20%; right: -10%; background: radial-gradient(circle, rgba(255, 80, 140, 0.25), rgba(0,0,0,0) 80%); animation-duration: 8s;"></div>
+
+<div class="container">
+  <div class="clock" id="clock">--:--:--</div>
+  <div class="like-wrapper" id="likeWrapper">
+    <div class="like-btn" id="likeBtn" aria-label="Curtir">❤️</div>
+  </div>
+  <div class="count" id="count">0 <span>LIKES</span></div>
+  <div class="heart-badge">
+    <span>✦</span> toque com amor <span>✦</span>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ========== CONFIGURAÇÃO ==========
+    let likes = 0;
+    const countElement = document.getElementById('count');
+    const likeBtn = document.getElementById('likeBtn');
+    const wrapper = document.getElementById('likeWrapper');
+    
+    // Carregar likes salvos (opcional - localStorage para persistência)
+    try {
+      const savedLikes = localStorage.getItem('premiumLikes');
+      if (savedLikes !== null && !isNaN(parseInt(savedLikes, 10))) {
+        likes = parseInt(savedLikes, 10);
+        updateCounterDisplay();
+      }
+    } catch(e) { /* fallback silencioso */ }
+    
+    // Função central de atualização do contador na tela
+    function updateCounterDisplay() {
+      countElement.innerHTML = `${likes.toLocaleString('pt-BR')} <span>LIKE${likes !== 1 ? 'S' : ''}</span>`;
+      // Salvar automaticamente a cada like
+      try {
+        localStorage.setItem('premiumLikes', likes);
+      } catch(e) {}
+    }
+    
+    // Efeito de ondulação no clique (ripple aprimorado)
+    function createRipple(event, element) {
+      const rect = element.getBoundingClientRect();
+      // coordenadas relativas ao botão
+      let clientX, clientY;
+      if (event.touches) {
+        clientX = event.touches[0].clientX;
+        clientY = event.touches[0].clientY;
+      } else {
+        clientX = event.clientX;
+        clientY = event.clientY;
+      }
+      
+      const offsetX = clientX - rect.left;
+      const offsetY = clientY - rect.top;
+      
+      const ripple = document.createElement('div');
+      ripple.className = 'ripple-effect';
+      ripple.style.left = offsetX + 'px';
+      ripple.style.top = offsetY + 'px';
+      element.style.position = 'relative';
+      element.style.overflow = 'visible';
+      element.appendChild(ripple);
+      
+      setTimeout(() => {
+        if (ripple && ripple.remove) ripple.remove();
+      }, 600);
+    }
+    
+    // Criar corações flutuantes ao redor do botão
+    function spawnFloatingHearts(containerRect, clickX, clickY) {
+      const heartCount = Math.floor(Math.random() * 4) + 3; // 3 a 6 corações
+      for (let i = 0; i < heartCount; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'floating-heart';
+        // Ícones variados de coração e amor
+        const icons = ['❤️', '💖', '💗', '💓', '💘', '💕', '💝'];
+        const randomIcon = icons[Math.floor(Math.random() * icons.length)];
+        heart.innerText = randomIcon;
+        
+        // Posição base: perto da posição do clique (ou centro do botão)
+        let baseX = clickX || containerRect.left + containerRect.width / 2;
+        let baseY = clickY || containerRect.top + containerRect.height / 2;
+        
+        // deslocamento aleatório para parecer orgânico
+        const offsetX = (Math.random() - 0.5) * 45;
+        const offsetY = (Math.random() - 0.5) * 30;
+        
+        heart.style.left = (baseX + offsetX) + 'px';
+        heart.style.top = (baseY + offsetY) + 'px';
+        heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+        document.body.appendChild(heart);
+        
+        setTimeout(() => {
+          if (heart && heart.remove) heart.remove();
+        }, 1200);
+      }
+    }
+    
+    // Animação de aumento temporário do contador
+    function animateCounterBump() {
+      countElement.style.transform = 'scale(1.2)';
+      countElement.style.transition = 'transform 0.1s cubic-bezier(0.2, 1.6, 0.4, 1)';
+      setTimeout(() => {
+        countElement.style.transform = 'scale(1)';
+      }, 150);
+    }
+    
+    // Adicionar like principal + efeitos + animações visuais
+    function addLikeAndEffects(event) {
+      // aumento do like
+      likes++;
+      updateCounterDisplay();
+      
+      // Efeito sonoro? sem áudio automático para não incomodar, mas mantém visual forte
+      
+      // Ativar micro animação de clique no botão
+      likeBtn.style.animation = 'none';
+      likeBtn.offsetHeight; // reflow
+      likeBtn.style.animation = 'subtleFloat 3s infinite ease-in-out';
+      
+      // Pular pequena animação extra - botão tem transformação no :active, mas já garantimos
+      // ripple no wrapper
+      const wrapperRect = wrapper.getBoundingClientRect();
+      let clickX = null, clickY = null;
+      if (event) {
+        let clientX, clientY;
+        if (event.touches) {
+          clientX = event.touches[0].clientX;
+          clientY = event.touches[0].clientY;
+        } else {
+          clientX = event.clientX;
+          clientY = event.clientY;
+        }
+        if (clientX && clientY) {
+          clickX = clientX;
+          clickY = clientY;
+          createRipple(event, wrapper);
+        } else {
+          // fallback
+          createRipple({ clientX: wrapperRect.left + wrapperRect.width/2, clientY: wrapperRect.top + wrapperRect.height/2 }, wrapper);
+        }
+      } else {
+        createRipple({ clientX: wrapperRect.left + wrapperRect.width/2, clientY: wrapperRect.top + wrapperRect.height/2 }, wrapper);
+      }
+      
+      // Gerar corações flutuantes
+      const btnRect = likeBtn.getBoundingClientRect();
+      const centerX = btnRect.left + btnRect.width / 2;
+      const centerY = btnRect.top + btnRect.height / 2;
+      spawnFloatingHearts(btnRect, clickX || centerX, clickY || centerY);
+      
+      // animação de bump no contador
+      animateCounterBump();
+      
+      // efeito de micro vibração no container (premium)
+      const container = document.querySelector('.container');
+      container.style.transform = 'scale(1.01)';
+      setTimeout(() => {
+        container.style.transform = '';
+      }, 100);
+    }
+    
+    // eventos unificados para clique e toque (mobile)
+    function onLikeInteraction(e) {
+      e.preventDefault();
+      addLikeAndEffects(e);
+    }
+    
+    likeBtn.addEventListener('click', onLikeInteraction);
+    likeBtn.addEventListener('touchstart', onLikeInteraction, { passive: false });
+    
+    // Prevenir contexto de menu no botão
+    likeBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+    
+    // ========== RELÓGIO ELEGANTE ==========
+    function updateClock() {
+      const now = new Date();
+      const formatted = now.toLocaleTimeString('pt-BR', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const clockElement = document.getElementById('clock');
+      if (clockElement) clockElement.innerText = formatted;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+    
+    // PARTÍCULAS DE FUNDO DINÂMICAS (efeito estrelas/cintilante)
+    function createBackgroundParticles() {
+      const particleCount = 65;
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        const size = Math.random() * 4 + 1.5;
+        particle.style.width = size + 'px';
+        particle.style.height = size + 'px';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.background = `rgba(${120 + Math.random() * 100}, ${150 + Math.random() * 105}, 255, ${Math.random() * 0.5 + 0.2})`;
+        particle.style.animationDuration = Math.random() * 12 + 8 + 's';
+        particle.style.animationDelay = Math.random() * 12 + 's';
+        particle.style.opacity = Math.random() * 0.6 + 0.2;
+        document.body.appendChild(particle);
+      }
+    }
+    createBackgroundParticles();
+    
+    // Efeito adicional para manter a mágica: ao clicar em qualquer lugar do card pequena onda suave
+    const containerDiv = document.querySelector('.container');
+    containerDiv.addEventListener('click', (e) => {
+      // evita se o clique foi no botão (já tratado)
+      if (e.target === likeBtn || likeBtn.contains(e.target)) return;
+      // pequena reação no container, apenas um leve brilho
+      containerDiv.style.transition = 'box-shadow 0.1s';
+      containerDiv.style.boxShadow = '0 0 28px rgba(0, 212, 255, 0.6)';
+      setTimeout(() => {
+        containerDiv.style.boxShadow = '0 30px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 200, 255, 0.2)';
+      }, 150);
+    });
+    
+    // animação de entrada suave
+    window.addEventListener('load', () => {
+      containerDiv.style.opacity = '0';
+      containerDiv.style.transform = 'translateY(20px)';
+      containerDiv.style.transition = 'opacity 0.6s ease, transform 0.5s ease';
+      setTimeout(() => {
+        containerDiv.style.opacity = '1';
+        containerDiv.style.transform = 'translateY(0)';
+      }, 50);
+    });
+  })();
+</script>
+</body>
+</html>
